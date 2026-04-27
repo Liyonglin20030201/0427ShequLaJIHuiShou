@@ -1,0 +1,99 @@
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav #drawer class="sidenav" fixedInViewport
+      [attr.role]="(isHandset$ | async) ? 'dialog' : 'navigation'"
+      [mode]="(isHandset$ | async) ? 'over' : 'side'"
+      [opened]="(isHandset$ | async) === false">
+    <mat-toolbar color="primary">
+      <mat-icon>recycling</mat-icon>
+      <span>垃圾回收管理</span>
+    </mat-toolbar>
+    <mat-nav-list>
+      <a mat-list-item routerLink="/home" routerLinkActive="active-list-item">
+        <mat-icon matListIcon>home</mat-icon>
+        <span matLine>首页</span>
+      </a>
+
+      <ng-container *ngIf="isResident$ | async">
+        <a mat-list-item routerLink="/booking" routerLinkActive="active-list-item">
+          <mat-icon matListIcon>event</mat-icon>
+          <span matLine>预约回收</span>
+        </a>
+      </ng-container>
+
+      <a mat-list-item routerLink="/orders" routerLinkActive="active-list-item">
+        <mat-icon matListIcon>assignment</mat-icon>
+        <span matLine>订单管理</span>
+      </a>
+
+      <a mat-list-item routerLink="/points" routerLinkActive="active-list-item">
+        <mat-icon matListIcon>monetization_on</mat-icon>
+        <span matLine>积分中心</span>
+      </a>
+
+      <ng-container *ngIf="isAdmin$ | async">
+        <a mat-list-item routerLink="/statistics" routerLinkActive="active-list-item">
+          <mat-icon matListIcon>bar_chart</mat-icon>
+          <span matLine>数据统计</span>
+        </a>
+      </ng-container>
+    </mat-nav-list>
+
+    <mat-divider></mat-divider>
+
+    <div class="user-info" *ngIf="currentUser$ | async as user">
+      <mat-list>
+        <mat-list-item>
+          <mat-icon matListIcon>person</mat-icon>
+          <span matLine>{{ user.name }}</span>
+          <span matLine class="user-role">{{ getRoleName(user.role) }}</span>
+        </mat-list-item>
+        <mat-list-item *ngIf="user.role === 'resident'">
+          <mat-icon matListIcon color="primary">monetization_on</mat-icon>
+          <span matLine>积分余额</span>
+          <span matLine class="points-balance">{{ user.points }} 分</span>
+        </mat-list-item>
+      </mat-list>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar color="primary">
+      <button
+        type="button"
+        aria-label="Toggle sidenav"
+        mat-icon-button
+        (click)="drawer.toggle()">
+        <mat-icon aria-label="Side nav toggle icon">menu</mat-icon>
+      </button>
+      <span class="toolbar-title">社区垃圾回收管理系统</span>
+      <span class="spacer"></span>
+      
+      <button mat-icon-button [matMenuTriggerFor]="userMenu">
+        <mat-icon>account_circle</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <button mat-menu-item disabled *ngIf="currentUser$ | async as user">
+          <mat-icon>person</mat-icon>
+          <span>{{ user.name }}</span>
+        </button>
+        <button mat-menu-item disabled *ngIf="currentUser$ | async as user">
+          <mat-icon>badge</mat-icon>
+          <span>角色：{{ getRoleName(user.role) }}</span>
+        </button>
+        <button mat-menu-item disabled *ngIf="(currentUser$ | async)?.role === 'resident'">
+          <mat-icon>monetization_on</mat-icon>
+          <span>积分：{{ (currentUser$ | async)?.points }} 分</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>退出登录</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <div class="main-content">
+      <router-outlet></router-outlet>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>
