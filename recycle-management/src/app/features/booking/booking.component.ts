@@ -47,6 +47,7 @@ export class BookingComponent implements OnInit {
     this.bookingForm = this.fb.group({
       garbageType: [null, [Validators.required]],
       estimatedWeight: [null, [Validators.required, Validators.min(0.1)]],
+      address: ['', [Validators.required, Validators.minLength(5)]],
       scheduledDate: [null, [Validators.required]],
       scheduledTime: [null, [Validators.required]],
       notes: ['']
@@ -86,6 +87,10 @@ export class BookingComponent implements OnInit {
 
   get scheduledTime() {
     return this.bookingForm.get('scheduledTime');
+  }
+
+  get address() {
+    return this.bookingForm.get('address');
   }
 
   getTypeDescription(type: GarbageType): string {

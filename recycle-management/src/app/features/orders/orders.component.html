@@ -1,0 +1,128 @@
+<div class="orders-container">
+  <mat-card class="header-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>assignment</mat-icon>
+        订单管理
+      </mat-card-title>
+    </mat-card-header>
+  </mat-card>
+
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <div class="filter-row">
+        <mat-form-field appearance="fill" class="filter-field">
+          <mat-label>搜索订单</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="输入订单号或用户名...">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="filter-field">
+          <mat-label>订单状态</mat-label>
+          <mat-select [value]="statusFilter" (selectionChange)="statusFilter = $event.value; applyStatusFilter()">
+            <mat-option *ngFor="let status of orderStatuses" [value]="status.value">
+              {{ status.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="table-container" *ngIf="orders$ | async as orders; else loading">
+    <mat-table [dataSource]="dataSource" class="mat-elevation-z8" matSort>
+      <ng-container matColumnDef="orderNumber">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>订单号</mat-header-cell>
+        <mat-cell *matCellDef="let order">
+          <span class="order-number">{{ order.orderNumber }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="userName">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>用户</mat-header-cell>
+        <mat-cell *matCellDef="let order">
+          <div>
+            <div class="user-name">{{ order.userName }}</div>
+            <div class="user-phone">{{ order.userPhone }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="garbageType">
+        <mat-header-cell *matHeaderCellDef>垃圾类型</mat-header-cell>
+        <mat-cell *matCellDef="let order">
+          <div class="garbage-type">
+            <mat-icon [style.color]="getGarbageTypeIcon(order.garbageType) === 'recycling' ? '#2196f3' : getGarbageTypeIcon(order.garbageType) === 'restaurant' ? '#4caf50' : getGarbageTypeIcon(order.garbageType) === 'warning' ? '#ff9800' : '#9e9e9e'">
+              {{ getGarbageTypeIcon(order.garbageType) }}
+            </mat-icon>
+            <span>{{ getGarbageTypeName(order.garbageType) }}</span>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="estimatedWeight">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>预估重量</mat-header-cell>
+        <mat-cell *matCellDef="let order">
+          <span class="weight">{{ order.estimatedWeight }} kg</span>
+          <span *ngIf="order.actualWeight" class="actual-weight">(实际: {{ order.actualWeight }} kg)</span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="scheduledDate">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>预约日期</mat-header-cell>
+        <mat-cell *matCellDef="let order">
+          <div class="date-info">
+            <div>{{ order.scheduledDate | date: 'yyyy-MM-dd' }}</div>
+            <div class="time-slot">{{ order.scheduledTime }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef>状态</mat-header-cell>
+        <mat-cell *matCellDef="let order">
+          <span class="status-badge" [ngClass]="'status-' + order.status">
+            {{ getStatusName(order.status) }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <mat-header-cell *matHeaderCellDef>操作</mat-header-cell>
+        <mat-cell *matCellDef="let order">
+          <button mat-icon-button color="primary" (click)="viewDetail(order)" matTooltip="查看详情">
+            <mat-icon>visibility</mat-icon>
+          </button>
+          
+          <button mat-icon-button color="accent" (click)="acceptOrder(order)" *ngIf="canAcceptOrder(order)" matTooltip="接单">
+            <mat-icon>check_circle</mat-icon>
+          </button>
+          
+          <button mat-icon-button color="primary" (click)="completeOrder(order)" *ngIf="canCompleteOrder(order)" matTooltip="完成订单">
+            <mat-icon>done_all</mat-icon>
+          </button>
+          
+          <button mat-icon-button color="warn" (click)="cancelOrder(order)" *ngIf="canCancelOrder(order)" matTooltip="取消订单">
+            <mat-icon>cancel</mat-icon>
+          </button>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+    </mat-table>
+
+    <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+
+    <div class="no-data" *ngIf="orders.length === 0">
+      <mat-icon>inbox</mat-icon>
+      <p>暂无订单</p>
+    </div>
+  </div>
+
+  <ng-template #loading>
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>加载中...</p>
+    </div>
+  </ng-template>
+</div>

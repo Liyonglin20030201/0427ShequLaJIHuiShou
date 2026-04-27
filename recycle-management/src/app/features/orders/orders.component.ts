@@ -9,6 +9,7 @@ import { selectCurrentUser, selectIsResident, selectIsCollector, selectIsAdmin }
 import * as OrdersActions from '../../store/orders/orders.actions';
 import { Order, OrderStatus, GarbageType } from '../../core/models/order.model';
 import { OrderService } from '../../core/services/order.service';
+import { PointsService } from '../../core/services/points.service';
 import { MatDialog } from '@angular/material/dialog';
 import { OrderDetailDialogComponent } from './order-detail-dialog/order-detail-dialog.component';
 import { User } from '../../core/models/user.model';
@@ -46,6 +47,7 @@ export class OrdersComponent implements OnInit {
   constructor(
     private store: Store,
     private orderService: OrderService,
+    private pointsService: PointsService,
     private dialog: MatDialog
   ) { }
 
@@ -128,13 +130,19 @@ export class OrdersComponent implements OnInit {
   completeOrder(order: Order): void {
     const actualWeight = prompt('请输入实际重量 (kg):');
     if (actualWeight && !isNaN(parseFloat(actualWeight)) && parseFloat(actualWeight) > 0) {
+      const weight = parseFloat(actualWeight);
       this.store.dispatch(OrdersActions.updateOrderStatus({
         request: {
           orderId: order.id,
           status: OrderStatus.COMPLETED,
-          actualWeight: parseFloat(actualWeight)
+          actualWeight: weight
         }
       }));
+      
+      const points = Math.floor(weight * 10);
+      const garbageTypeName = this.orderService.getGarbageTypeName(order.garbageType);
+      const description = `回收${garbageTypeName} ${weight}kg，获得积分`;
+      this.pointsService.addPoints(order.userId, points, description, order.id).subscribe();
     }
   }
 

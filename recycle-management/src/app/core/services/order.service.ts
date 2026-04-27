@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { Order, CreateOrderRequest, UpdateOrderStatusRequest, OrderFilter, OrderStatus, GarbageType } from '../models/order.model';
 import { User } from '../models/user.model';
+import { PointsTransactionType } from '../models/points.model';
 import { MockDataService } from './mock-data.service';
 import { AuthService } from './auth.service';
 
@@ -77,11 +78,11 @@ export class OrderService {
       if (filter.collectorId) {
         orders = orders.filter(o => o.collectorId === filter.collectorId);
       }
-      if (filter.startDate) {
-        orders = orders.filter(o => o.createdAt >= filter.startDate);
+      if (filter.startDate !== undefined) {
+        orders = orders.filter(o => o.createdAt >= filter.startDate!);
       }
-      if (filter.endDate) {
-        orders = orders.filter(o => o.createdAt <= filter.endDate);
+      if (filter.endDate !== undefined) {
+        orders = orders.filter(o => o.createdAt <= filter.endDate!);
       }
     }
 
@@ -148,7 +149,7 @@ export class OrderService {
         this.mockDataService.createPointsTransaction({
           userId: updatedOrder.userId,
           orderId: updatedOrder.id,
-          type: 'earned',
+          type: PointsTransactionType.EARNED,
           amount: updatedOrder.pointsEarned,
           balance: user.points + updatedOrder.pointsEarned,
           description: `回收${this.getGarbageTypeName(updatedOrder.garbageType)} ${updatedOrder.actualWeight}kg，获得积分`,

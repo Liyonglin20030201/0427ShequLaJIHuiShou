@@ -19,7 +19,7 @@ export class PointsComponent implements OnInit {
   transactions$!: Observable<PointsTransaction[]>;
   
   currentTab = 0;
-  displayedColumns: string[] = ['type', 'description', 'amount', 'balance', 'createdAt'];
+  displayedColumns: string[] = ['type', 'description', 'productName', 'amount', 'balance', 'createdAt'];
 
   constructor(
     private store: Store,
@@ -80,5 +80,16 @@ export class PointsComponent implements OnInit {
   canExchange(product: Product, user: User | null): boolean {
     if (!user) return false;
     return user.points >= product.pointsRequired && product.stock > 0;
+  }
+
+  getProductNameFromDescription(transaction: PointsTransaction): string {
+    if (transaction.type !== PointsTransactionType.SPENT) {
+      return '-';
+    }
+    const match = transaction.description.match(/^兑换\s+(.+?)\s+x\d+$/);
+    if (match) {
+      return match[1];
+    }
+    return '-';
   }
 }

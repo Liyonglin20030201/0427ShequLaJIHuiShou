@@ -11,6 +11,12 @@ import { SharedModule } from './shared/shared.module';
 import { LayoutComponent } from './features/layout/layout.component';
 import { HomeComponent } from './features/home/home.component';
 import { BookingComponent } from './features/booking/booking.component';
+import { LoginComponent } from './features/auth/login/login.component';
+import { RegisterComponent } from './features/auth/register/register.component';
+import { OrdersComponent } from './features/orders/orders.component';
+import { OrderDetailDialogComponent } from './features/orders/order-detail-dialog/order-detail-dialog.component';
+import { PointsComponent } from './features/points/points.component';
+import { StatisticsComponent } from './features/statistics/statistics.component';
 import { AuthService } from './core/services/auth.service';
 import { OrderService } from './core/services/order.service';
 import { PointsService } from './core/services/points.service';
@@ -28,7 +34,13 @@ import { environment } from '../environments/environment';
     AppComponent,
     LayoutComponent,
     HomeComponent,
-    BookingComponent
+    BookingComponent,
+    LoginComponent,
+    RegisterComponent,
+    OrdersComponent,
+    OrderDetailDialogComponent,
+    PointsComponent,
+    StatisticsComponent
   ],
   imports: [
     BrowserModule,

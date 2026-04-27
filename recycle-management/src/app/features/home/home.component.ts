@@ -14,6 +14,7 @@ export class HomeComponent implements OnInit {
   isResident$!: Observable<boolean>;
   isCollector$!: Observable<boolean>;
   isAdmin$!: Observable<boolean>;
+  today = new Date();
 
   constructor(private store: Store) { }
 

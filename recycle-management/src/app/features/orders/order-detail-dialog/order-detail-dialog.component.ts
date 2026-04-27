@@ -44,6 +44,20 @@ export class OrderDetailDialogComponent implements OnInit {
     return this.orderService.getOrderStatusColor(status);
   }
 
+  getGarbageTypeIcon(type: GarbageType): string {
+    return this.orderService.getGarbageTypeIcon(type);
+  }
+
+  getGarbageTypeColor(type: GarbageType): string {
+    const colorMap: Record<GarbageType, string> = {
+      [GarbageType.RECYCLABLE]: '#2196f3',
+      [GarbageType.KITCHEN]: '#4caf50',
+      [GarbageType.HAZARDOUS]: '#ff9800',
+      [GarbageType.OTHER]: '#9e9e9e'
+    };
+    return colorMap[type] || '#9e9e9e';
+  }
+
   canAcceptOrder(): boolean {
     return this.isCollector && this.order.status === OrderStatus.PENDING;
   }

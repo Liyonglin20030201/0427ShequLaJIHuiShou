@@ -39,7 +39,7 @@
 
         <div class="form-section">
           <h3>回收信息</h3>
-          <p class="section-desc">请填写垃圾重量和回收时间</p>
+          <p class="section-desc">请填写垃圾重量、回收地址和回收时间</p>
 
           <div class="form-row">
             <mat-form-field appearance="fill" class="half-width">
@@ -50,6 +50,18 @@
               <mat-error *ngIf="estimatedWeight?.invalid && estimatedWeight?.touched">
                 <span *ngIf="estimatedWeight?.errors?.['required']">请输入重量</span>
                 <span *ngIf="estimatedWeight?.errors?.['min']">重量必须大于0</span>
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="fill" class="full-width">
+              <mat-label>回收地址</mat-label>
+              <mat-icon matPrefix>location_on</mat-icon>
+              <input matInput formControlName="address" placeholder="请输入详细回收地址">
+              <mat-error *ngIf="address?.invalid && address?.touched">
+                <span *ngIf="address?.errors?.['required']">请输入回收地址</span>
+                <span *ngIf="address?.errors?.['minlength']">地址至少5个字符</span>
               </mat-error>
             </mat-form-field>
           </div>

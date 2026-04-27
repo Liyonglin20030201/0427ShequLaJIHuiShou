@@ -75,6 +75,11 @@
               <mat-cell *matCellDef="let transaction">{{ transaction.description }}</mat-cell>
             </ng-container>
 
+            <ng-container matColumnDef="productName">
+              <mat-header-cell *matHeaderCellDef>商品名称</mat-header-cell>
+              <mat-cell *matCellDef="let transaction">{{ getProductNameFromDescription(transaction) }}</mat-cell>
+            </ng-container>
+
             <ng-container matColumnDef="amount">
               <mat-header-cell *matHeaderCellDef>金额</mat-header-cell>
               <mat-cell *matCellDef="let transaction">

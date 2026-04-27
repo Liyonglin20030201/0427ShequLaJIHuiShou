@@ -154,4 +154,38 @@ export class PointsService {
     };
     return colorMap[type] || 'primary';
   }
+
+  addPoints(userId: string, points: number, description: string, orderId: string | null = null): Observable<boolean> {
+    const user = this.mockDataService.getUserById(userId);
+    if (!user) {
+      return throwError(() => new Error('用户不存在'));
+    }
+
+    const newBalance = user.points + points;
+    const updatedUser = this.mockDataService.updateUser(userId, {
+      points: newBalance
+    });
+
+    if (!updatedUser) {
+      return throwError(() => new Error('添加积分失败'));
+    }
+
+    this.mockDataService.createPointsTransaction({
+      userId,
+      orderId,
+      type: PointsTransactionType.EARNED,
+      amount: points,
+      balance: newBalance,
+      description,
+      createdAt: new Date()
+    });
+
+    const currentUser = this.authService.getCurrentUser();
+    if (currentUser && currentUser.id === userId) {
+      currentUser.points = newBalance;
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    }
+
+    return of(true);
+  }
 }
