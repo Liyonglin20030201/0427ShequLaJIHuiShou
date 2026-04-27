@@ -1,0 +1,91 @@
+<div class="statistics-container">
+  <mat-card class="stats-header-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>bar_chart</mat-icon>
+        数据统计
+      </mat-card-title>
+      <mat-card-subtitle>社区垃圾回收数据概览</mat-card-subtitle>
+    </mat-card-header>
+  </mat-card>
+
+  <div class="summary-cards" *ngIf="summary$ | async as summary">
+    <mat-card class="summary-card">
+      <div class="summary-icon primary">
+        <mat-icon>scale</mat-icon>
+      </div>
+      <div class="summary-info">
+        <div class="summary-value">{{ summary.totalWeight }}</div>
+        <div class="summary-label">总回收重量</div>
+      </div>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <div class="summary-icon success">
+        <mat-icon>assignment</mat-icon>
+      </div>
+      <div class="summary-info">
+        <div class="summary-value">{{ summary.totalOrders }}</div>
+        <div class="summary-label">总订单数</div>
+      </div>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <div class="summary-icon accent">
+        <mat-icon>monetization_on</mat-icon>
+      </div>
+      <div class="summary-info">
+        <div class="summary-value">{{ summary.totalPoints }}</div>
+        <div class="summary-label">总发放积分</div>
+      </div>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <div class="summary-icon warn">
+        <mat-icon>people</mat-icon>
+      </div>
+      <div class="summary-info">
+        <div class="summary-value">{{ summary.activeUsers }}</div>
+        <div class="summary-label">活跃用户</div>
+      </div>
+    </mat-card>
+  </div>
+
+  <div class="charts-grid">
+    <mat-card class="chart-card">
+      <mat-card-content>
+        <div class="chart-container">
+          <canvas baseChart
+            [data]="lineChartData"
+            [options]="lineChartOptions"
+            [type]="lineChartType">
+          </canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="chart-card">
+      <mat-card-content>
+        <div class="chart-container">
+          <canvas baseChart
+            [data]="pieChartData"
+            [options]="pieChartOptions"
+            [type]="pieChartType">
+          </canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="chart-card full-width">
+      <mat-card-content>
+        <div class="chart-container">
+          <canvas baseChart
+            [data]="barChartData"
+            [options]="barChartOptions"
+            [type]="barChartType">
+          </canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

@@ -1,0 +1,135 @@
+<div class="points-container">
+  <mat-card class="points-summary-card" *ngIf="currentUser$ | async as user">
+    <div class="points-summary">
+      <div class="points-icon">
+        <mat-icon>monetization_on</mat-icon>
+      </div>
+      <div class="points-info">
+        <h3>我的积分</h3>
+        <div class="points-balance">{{ user.points }} <span class="points-unit">分</span></div>
+        <p class="points-desc">当前可用积分余额</p>
+      </div>
+    </div>
+  </mat-card>
+
+  <mat-tab-group [(selectedIndex)]="currentTab" animationDuration="0ms">
+    <mat-tab label="积分商城">
+      <div class="tab-content">
+        <div class="products-grid" *ngIf="products$ | async as products; else loading">
+          <mat-card class="product-card" *ngFor="let product of products">
+            <div class="product-image">
+              <img [src]="product.image" [alt]="product.name">
+            </div>
+            <mat-card-content>
+              <h4 class="product-name">{{ product.name }}</h4>
+              <p class="product-desc">{{ product.description }}</p>
+              <div class="product-meta">
+                <span class="product-points">
+                  <mat-icon>monetization_on</mat-icon>
+                  {{ product.pointsRequired }} 分
+                </span>
+                <span class="product-stock">库存: {{ product.stock }}</span>
+              </div>
+            </mat-card-content>
+            <mat-card-actions>
+              <button 
+                mat-raised-button 
+                color="primary" 
+                (click)="exchangeProduct(product)"
+                [disabled]="!canExchange(product, (currentUser$ | async))">
+                <mat-icon>shopping_cart</mat-icon>
+                兑换
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
+        <ng-template #loading>
+          <div class="loading-container">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>加载中...</p>
+          </div>
+        </ng-template>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="积分记录">
+      <div class="tab-content">
+        <div class="transactions-table" *ngIf="transactions$ | async as transactions; else loading">
+          <mat-table [dataSource]="transactions" class="mat-elevation-z8">
+            <ng-container matColumnDef="type">
+              <mat-header-cell *matHeaderCellDef>类型</mat-header-cell>
+              <mat-cell *matCellDef="let transaction">
+                <div class="type-cell">
+                  <mat-icon 
+                    class="type-icon"
+                    [style.color]="getTransactionTypeColor(transaction.type)">
+                    {{ getTransactionTypeIcon(transaction.type) }}
+                  </mat-icon>
+                  <span>{{ getTransactionTypeName(transaction.type) }}</span>
+                </div>
+              </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="description">
+              <mat-header-cell *matHeaderCellDef>说明</mat-header-cell>
+              <mat-cell *matCellDef="let transaction">{{ transaction.description }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="amount">
+              <mat-header-cell *matHeaderCellDef>金额</mat-header-cell>
+              <mat-cell *matCellDef="let transaction">
+                <span [class.positive]="isPositiveAmount(transaction.type)" 
+                      [class.negative]="!isPositiveAmount(transaction.type)">
+                  {{ isPositiveAmount(transaction.type) ? '+' : '' }}{{ transaction.amount }} 分
+                </span>
+              </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="balance">
+              <mat-header-cell *matHeaderCellDef>余额</mat-header-cell>
+              <mat-cell *matCellDef="let transaction">{{ transaction.balance }} 分</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="createdAt">
+              <mat-header-cell *matHeaderCellDef>时间</mat-header-cell>
+              <mat-cell *matCellDef="let transaction">
+                {{ transaction.createdAt | date: 'yyyy-MM-dd HH:mm' }}
+              </mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+            <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+          </mat-table>
+
+          <div class="no-data" *ngIf="transactions.length === 0">
+            <mat-icon>inbox</mat-icon>
+            <p>暂无积分记录</p>
+          </div>
+        </div>
+        <ng-template #loading>
+          <div class="loading-container">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>加载中...</p>
+          </div>
+        </ng-template>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <mat-card class="info-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>info</mat-icon>
+        积分说明
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <ul>
+        <li><strong>积分获取：</strong>每回收1公斤垃圾约可获得10积分（不同垃圾类型可能有差异）</li>
+        <li><strong>积分使用：</strong>可在积分商城兑换各种生活用品</li>
+        <li><strong>积分有效期：</strong>积分长期有效，不清零</li>
+        <li><strong>新用户奖励：</strong>注册成功即可获得100积分</li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</div>

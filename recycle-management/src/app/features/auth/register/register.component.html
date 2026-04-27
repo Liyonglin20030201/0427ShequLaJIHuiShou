@@ -1,0 +1,130 @@
+<div class="register-container">
+  <mat-card class="register-card">
+    <mat-card-header>
+      <div mat-card-avatar class="register-avatar">
+        <mat-icon>person_add</mat-icon>
+      </div>
+      <mat-card-title>用户注册</mat-card-title>
+      <mat-card-subtitle>创建您的社区垃圾回收账号</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+        <div class="form-row">
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>用户名</mat-label>
+            <mat-icon matPrefix>person</mat-icon>
+            <input matInput formControlName="username" placeholder="3-20个字符">
+            <mat-error *ngIf="username?.invalid && username?.touched">
+              <span *ngIf="username?.errors?.['required']">不能为空</span>
+              <span *ngIf="username?.errors?.['minlength']">至少3个字符</span>
+              <span *ngIf="username?.errors?.['maxlength']">最多20个字符</span>
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>邮箱</mat-label>
+            <mat-icon matPrefix>email</mat-icon>
+            <input matInput formControlName="email" type="email" placeholder="example@email.com">
+            <mat-error *ngIf="email?.invalid && email?.touched">
+              <span *ngIf="email?.errors?.['required']">不能为空</span>
+              <span *ngIf="email?.errors?.['email']">请输入有效邮箱</span>
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>密码</mat-label>
+            <mat-icon matPrefix>lock</mat-icon>
+            <input matInput formControlName="password" [type]="hidePassword ? 'password' : 'text'" placeholder="至少6位">
+            <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hidePassword">
+              <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+            <mat-error *ngIf="password?.invalid && password?.touched">
+              <span *ngIf="password?.errors?.['required']">不能为空</span>
+              <span *ngIf="password?.errors?.['minlength']">至少6位</span>
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>确认密码</mat-label>
+            <mat-icon matPrefix>lock</mat-icon>
+            <input matInput formControlName="confirmPassword" [type]="hideConfirmPassword ? 'password' : 'text'" placeholder="再次输入密码">
+            <button mat-icon-button matSuffix (click)="hideConfirmPassword = !hideConfirmPassword" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hideConfirmPassword">
+              <mat-icon>{{hideConfirmPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+            <mat-error *ngIf="confirmPassword?.invalid && confirmPassword?.touched">
+              <span *ngIf="confirmPassword?.errors?.['required']">不能为空</span>
+            </mat-error>
+            <mat-error *ngIf="registerForm.errors?.['passwordMismatch'] && confirmPassword?.touched">
+              两次密码不一致
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>真实姓名</mat-label>
+            <mat-icon matPrefix>badge</mat-icon>
+            <input matInput formControlName="name" placeholder="请输入真实姓名">
+            <mat-error *ngIf="name?.invalid && name?.touched">
+              <span *ngIf="name?.errors?.['required']">不能为空</span>
+              <span *ngIf="name?.errors?.['minlength']">至少2个字符</span>
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>手机号</mat-label>
+            <mat-icon matPrefix>phone</mat-icon>
+            <input matInput formControlName="phone" placeholder="11位手机号">
+            <mat-error *ngIf="phone?.invalid && phone?.touched">
+              <span *ngIf="phone?.errors?.['required']">不能为空</span>
+              <span *ngIf="phone?.errors?.['pattern']">请输入有效手机号</span>
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>用户类型</mat-label>
+            <mat-icon matPrefix>how_to_reg</mat-icon>
+            <mat-select formControlName="role">
+              <mat-option *ngFor="let role of userRoles" [value]="role.value">
+                {{ role.label }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="role?.invalid && role?.touched">
+              请选择用户类型
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>地址</mat-label>
+            <mat-icon matPrefix>location_on</mat-icon>
+            <input matInput formControlName="address" placeholder="请输入详细地址">
+            <mat-error *ngIf="address?.invalid && address?.touched">
+              <span *ngIf="address?.errors?.['required']">不能为空</span>
+              <span *ngIf="address?.errors?.['minlength']">请输入详细地址</span>
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div *ngIf="error$ | async as error" class="error-message">
+          <mat-icon color="warn">error</mat-icon>
+          <span>{{ error }}</span>
+        </div>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="registerForm.invalid || (loading$ | async)" class="register-button">
+          <mat-spinner *ngIf="loading$ | async" diameter="20"></mat-spinner>
+          <span *ngIf="!(loading$ | async)">注 册</span>
+        </button>
+      </form>
+
+      <div class="login-link">
+        <span>已有账号？</span>
+        <a routerLink="/login">立即登录</a>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
