@@ -1,0 +1,124 @@
+<div class="home-container">
+  <mat-card class="welcome-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>waving_hand</mat-icon>
+        欢迎回来，{{ (currentUser$ | async)?.name }}
+      </mat-card-title>
+      <mat-card-subtitle>今天是 {{ today | date: 'yyyy年MM月dd日 EEEE' }}</mat-card-subtitle>
+    </mat-card-header>
+  </mat-card>
+
+  <div class="stats-grid">
+    <ng-container *ngIf="isResident$ | async">
+      <mat-card class="stat-card" routerLink="/booking">
+        <mat-card-content>
+          <div class="stat-icon primary">
+            <mat-icon>event</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3>预约回收</h3>
+            <p>预约您的垃圾回收服务</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card" routerLink="/points">
+        <mat-card-content>
+          <div class="stat-icon success">
+            <mat-icon>monetization_on</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3>我的积分</h3>
+            <p>当前积分：{{ (currentUser$ | async)?.points }} 分</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </ng-container>
+
+    <ng-container *ngIf="isCollector$ | async">
+      <mat-card class="stat-card" routerLink="/orders">
+        <mat-card-content>
+          <div class="stat-icon primary">
+            <mat-icon>assignment</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3>待处理订单</h3>
+            <p>查看和处理待接订单</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </ng-container>
+
+    <mat-card class="stat-card" routerLink="/orders">
+      <mat-card-content>
+        <div class="stat-icon accent">
+          <mat-icon>history</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>订单管理</h3>
+          <p>查看所有订单记录</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card" routerLink="/points">
+      <mat-card-content>
+        <div class="stat-icon warn">
+          <mat-icon>store</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>积分商城</h3>
+          <p>用积分兑换生活用品</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <ng-container *ngIf="isAdmin$ | async">
+      <mat-card class="stat-card" routerLink="/statistics">
+        <mat-card-content>
+          <div class="stat-icon primary">
+            <mat-icon>bar_chart</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3>数据统计</h3>
+            <p>查看回收数据和趋势</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </ng-container>
+  </div>
+
+  <mat-card class="info-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>info</mat-icon>
+        垃圾分类指南
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="guide-grid">
+        <div class="guide-item recyclable">
+          <mat-icon>recycling</mat-icon>
+          <h4>可回收物</h4>
+          <p>废纸、塑料、玻璃、金属、布料等</p>
+        </div>
+        <div class="guide-item kitchen">
+          <mat-icon>restaurant</mat-icon>
+          <h4>厨余垃圾</h4>
+          <p>剩菜剩饭、骨头、菜根菜叶等</p>
+        </div>
+        <div class="guide-item hazardous">
+          <mat-icon>warning</mat-icon>
+          <h4>有害垃圾</h4>
+          <p>电池、灯管、药品、油漆等</p>
+        </div>
+        <div class="guide-item other">
+          <mat-icon>delete</mat-icon>
+          <h4>其他垃圾</h4>
+          <p>砖瓦陶瓷、渣土、卫生间废纸等</p>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

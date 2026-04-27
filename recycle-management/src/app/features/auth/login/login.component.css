@@ -1,0 +1,111 @@
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 450px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.login-avatar {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.login-avatar mat-icon {
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+}
+
+::ng-deep .mat-card-header {
+  justify-content: center;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+::ng-deep .mat-card-avatar {
+  margin: 0 0 16px 0 !important;
+}
+
+::ng-deep .mat-card-header-text {
+  margin: 0 !important;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: #fff0f0;
+  border-radius: 4px;
+  color: #f44336;
+  font-size: 14px;
+}
+
+.login-button {
+  height: 48px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.register-link {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  color: #666;
+}
+
+.register-link a {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.register-link a:hover {
+  text-decoration: underline;
+}
+
+.test-accounts {
+  margin-top: 24px;
+  padding-top: 16px;
+}
+
+.test-accounts h4 {
+  margin: 12px 0 8px 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.test-accounts p {
+  margin: 4px 0;
+  font-size: 13px;
+  color: #888;
+}
+
+.test-accounts strong {
+  color: #555;
+}
