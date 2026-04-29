@@ -31,7 +31,9 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatStepperModule } from '@angular/material/stepper';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatExpansionModule } from '@angular/material/expansion';
 import { NgChartsModule } from 'ng2-charts';
+import { SafeUrlPipe } from './pipes/safe-url.pipe';
 
 const MATERIAL_MODULES = [
   MatButtonModule,
@@ -62,11 +64,14 @@ const MATERIAL_MODULES = [
   MatCheckboxModule,
   MatStepperModule,
   MatAutocompleteModule,
-  MatTooltipModule
+  MatTooltipModule,
+  MatExpansionModule
 ];
 
 @NgModule({
-  declarations: [],
+  declarations: [
+    SafeUrlPipe
+  ],
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -81,6 +86,7 @@ const MATERIAL_MODULES = [
     FormsModule,
     RouterModule,
     NgChartsModule,
+    SafeUrlPipe,
     ...MATERIAL_MODULES
   ]
 })

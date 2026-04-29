@@ -30,6 +30,16 @@
         <span matLine>积分中心</span>
       </a>
 
+      <a mat-list-item routerLink="/knowledge" routerLinkActive="active-list-item">
+        <mat-icon matListIcon>library_books</mat-icon>
+        <span matLine>环保知识库</span>
+      </a>
+
+      <a mat-list-item routerLink="/map" routerLinkActive="active-list-item">
+        <mat-icon matListIcon>map</mat-icon>
+        <span matLine>回收点地图</span>
+      </a>
+
       <ng-container *ngIf="isAdmin$ | async">
         <a mat-list-item routerLink="/statistics" routerLinkActive="active-list-item">
           <mat-icon matListIcon>bar_chart</mat-icon>

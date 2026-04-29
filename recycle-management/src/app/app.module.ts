@@ -17,10 +17,15 @@ import { OrdersComponent } from './features/orders/orders.component';
 import { OrderDetailDialogComponent } from './features/orders/order-detail-dialog/order-detail-dialog.component';
 import { PointsComponent } from './features/points/points.component';
 import { StatisticsComponent } from './features/statistics/statistics.component';
+import { KnowledgeListComponent } from './features/knowledge/knowledge-list.component';
+import { KnowledgeDetailComponent } from './features/knowledge/knowledge-detail.component';
+import { RecyclingMapComponent } from './features/map/recycling-map.component';
 import { AuthService } from './core/services/auth.service';
 import { OrderService } from './core/services/order.service';
 import { PointsService } from './core/services/points.service';
 import { StatisticsService } from './core/services/statistics.service';
+import { KnowledgeService } from './core/services/knowledge.service';
+import { RecyclingPointService } from './core/services/recycling-point.service';
 import { MockDataService } from './core/services/mock-data.service';
 import { AuthGuard } from './core/guards/auth.guard';
 import * as fromAuth from './store/auth/auth.reducer';
@@ -40,7 +45,10 @@ import { environment } from '../environments/environment';
     OrdersComponent,
     OrderDetailDialogComponent,
     PointsComponent,
-    StatisticsComponent
+    StatisticsComponent,
+    KnowledgeListComponent,
+    KnowledgeDetailComponent,
+    RecyclingMapComponent
   ],
   imports: [
     BrowserModule,
@@ -66,6 +74,8 @@ import { environment } from '../environments/environment';
     OrderService,
     PointsService,
     StatisticsService,
+    KnowledgeService,
+    RecyclingPointService,
     MockDataService,
     AuthGuard
   ],

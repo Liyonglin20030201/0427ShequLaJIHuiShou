@@ -1,0 +1,151 @@
+<div class="knowledge-container">
+  <div class="header-card">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>eco</mat-icon>
+          环保知识库
+        </mat-card-title>
+        <mat-card-subtitle>
+          学习垃圾分类知识，保护我们的环境
+        </mat-card-subtitle>
+      </mat-card-header>
+    </mat-card>
+  </div>
+
+  <div class="search-section">
+    <mat-card>
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>搜索文章</mat-label>
+        <input matInput [(ngModel)]="searchKeyword" (input)="onSearchInput()" placeholder="输入关键词搜索...">
+        <mat-icon matPrefix>search</mat-icon>
+        <button mat-icon-button matSuffix *ngIf="searchKeyword" (click)="searchKeyword=''; performSearch('')">
+          <mat-icon>clear</mat-icon>
+        </button>
+      </mat-form-field>
+    </mat-card>
+  </div>
+
+  <div class="category-section">
+    <mat-card>
+      <mat-card-content>
+        <div class="category-chips">
+          <button mat-button
+            [class.active]="!selectedCategory"
+            (click)="filterByCategory(null)">
+            全部
+          </button>
+          <button mat-button
+            *ngFor="let category of categories"
+            [class.active]="selectedCategory === category"
+            (click)="filterByCategory(category)">
+            <mat-icon>{{ getCategoryIcon(category) }}</mat-icon>
+            {{ getCategoryName(category) }}
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="content-layout">
+    <div class="main-content">
+      <div class="section-header">
+        <h2>
+          <mat-icon>library_books</mat-icon>
+          {{ selectedCategory ? getCategoryName(selectedCategory) : '全部文章' }}
+          <span class="article-count">({{ articles.length }}篇)</span>
+        </h2>
+      </div>
+
+      <div class="loading" *ngIf="isLoading">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+
+      <div class="articles-grid" *ngIf="!isLoading && articles.length > 0">
+        <mat-card class="article-card" *ngFor="let article of articles" (click)="goToDetail(article.id)">
+          <img mat-card-image [src]="article.coverImage" [alt]="article.title" class="card-image">
+          <mat-card-header>
+            <mat-card-title class="card-title">{{ article.title }}</mat-card-title>
+            <mat-card-subtitle class="card-subtitle">{{ article.summary }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="article-meta">
+              <span class="meta-item">
+                <mat-icon>{{ getContentTypeIcon(article.contentType) }}</mat-icon>
+                {{ getContentTypeName(article.contentType) }}
+              </span>
+              <span class="meta-item">
+                <mat-icon>category</mat-icon>
+                {{ getCategoryName(article.category) }}
+              </span>
+              <span class="meta-item">
+                <mat-icon>visibility</mat-icon>
+                {{ article.viewCount }}
+              </span>
+            </div>
+            <div class="article-tags" *ngIf="article.tags.length > 0">
+              <mat-chip *ngFor="let tag of article.tags" size="small">{{ tag }}</mat-chip>
+            </div>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <button mat-button (click)="likeArticle(article, $event)">
+              <mat-icon>favorite</mat-icon>
+              {{ article.likeCount }}
+            </button>
+            <button mat-button color="primary" *ngIf="isQuiz(article)">
+              <mat-icon>quiz</mat-icon>
+              开始测验
+            </button>
+            <button mat-button color="primary" *ngIf="!isQuiz(article)">
+              <mat-icon>arrow_forward</mat-icon>
+              阅读更多
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+
+      <div class="empty-state" *ngIf="!isLoading && articles.length === 0">
+        <mat-icon>search_off</mat-icon>
+        <p>未找到相关文章</p>
+        <button mat-raised-button color="primary" (click)="searchKeyword=''; filterByCategory(null)">
+          清除筛选
+        </button>
+      </div>
+    </div>
+
+    <div class="side-content">
+      <div class="side-section">
+        <h3>
+          <mat-icon>whatshot</mat-icon>
+          热门文章
+        </h3>
+        <mat-card class="side-card" *ngFor="let article of hotArticles; let i = index" (click)="goToDetail(article.id)">
+          <div class="rank-number">{{ i + 1 }}</div>
+          <div class="side-card-content">
+            <h4>{{ article.title }}</h4>
+            <div class="side-meta">
+              <span><mat-icon>visibility</mat-icon>{{ article.viewCount }}</span>
+              <span><mat-icon>favorite</mat-icon>{{ article.likeCount }}</span>
+            </div>
+          </div>
+        </mat-card>
+      </div>
+
+      <div class="side-section">
+        <h3>
+          <mat-icon>star</mat-icon>
+          推荐阅读
+        </h3>
+        <mat-card class="side-card" *ngFor="let article of recommendedArticles.slice(0, 4)" (click)="goToDetail(article.id)">
+          <div class="side-card-image" *ngIf="article.coverImage">
+            <img [src]="article.coverImage" [alt]="article.title">
+          </div>
+          <div class="side-card-content">
+            <h4>{{ article.title }}</h4>
+            <p class="side-summary">{{ article.summary | slice:0:50 }}...</p>
+          </div>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+</div>
