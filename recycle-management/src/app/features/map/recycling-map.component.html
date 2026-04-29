@@ -128,7 +128,7 @@
                   <div class="progress-bar">
                     <mat-progress-bar
                       mode="determinate"
-                      [value]="(ranking.todayWeight / (rankings[0]?.todayWeight || 1)) * 100"
+                      [value]="(ranking.todayWeight / (rankings[0].todayWeight || 1)) * 100"
                       [color]="ranking.rank <= 3 ? 'primary' : 'accent'"
                     ></mat-progress-bar>
                   </div>
@@ -224,7 +224,7 @@
           </mat-list>
         </div>
 
-        <div class="accepted-types-section" *ngIf="selectedPoint.acceptedTypes?.length > 0">
+        <div class="accepted-types-section" *ngIf="selectedPoint.acceptedTypes && selectedPoint.acceptedTypes.length > 0">
           <h3>可回收物类型</h3>
           <div class="types-grid">
             <mat-chip

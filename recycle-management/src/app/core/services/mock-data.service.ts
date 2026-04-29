@@ -8,7 +8,10 @@ import {
   KnowledgeCategory,
   KnowledgeContentType,
   QuizResult,
-  UserAnswer
+  UserAnswer,
+  UserBrowseHistory,
+  UserQuizStatus,
+  UserInterestProfile
 } from '../models/knowledge.model';
 import {
   RecyclingPoint,
@@ -501,6 +504,12 @@ export class MockDataService {
 
   private quizResults: QuizResult[] = [];
 
+  private userBrowseHistory: UserBrowseHistory[] = [];
+
+  private userQuizStatusMap: Map<string, UserQuizStatus> = new Map();
+
+  private userInterestProfiles: Map<string, UserInterestProfile> = new Map();
+
   private recyclingPoints: RecyclingPoint[] = [
     {
       id: '1',
@@ -857,10 +866,100 @@ export class MockDataService {
       .slice(0, 5);
   }
 
-  getRecommendedArticles(): KnowledgeArticle[] {
+  getRecommendedArticles(userId?: string): KnowledgeArticle[] {
+    if (!userId) {
+      return this.getDefaultRecommendations();
+    }
+
+    const userHistory = this.userBrowseHistory.filter(h => h.userId === userId);
+    const userQuizResults = this.quizResults.filter(r => r.userId === userId);
+
+    if (userHistory.length === 0 && userQuizResults.length === 0) {
+      return this.getDefaultRecommendations();
+    }
+
+    const categoryScores = this.calculateCategoryScores(userId, userHistory, userQuizResults);
+    const viewedArticleIds = new Set(userHistory.map(h => h.articleId));
+
+    const scoredArticles = this.knowledgeArticles
+      .filter(a => !viewedArticleIds.has(a.id))
+      .map(article => ({
+        article,
+        score: this.calculateArticleScore(article, categoryScores)
+      }))
+      .sort((a, b) => b.score - a.score);
+
+    if (scoredArticles.length === 0) {
+      return this.getDefaultRecommendations();
+    }
+
+    return scoredArticles
+      .slice(0, Math.min(6, scoredArticles.length))
+      .map(sa => sa.article);
+  }
+
+  private getDefaultRecommendations(): KnowledgeArticle[] {
     return this.knowledgeArticles
       .filter(a => a.isRecommended)
-      .sort((a, b) => b.likeCount - a.likeCount);
+      .sort((a, b) => b.likeCount + b.viewCount - (a.likeCount + a.viewCount))
+      .slice(0, 6);
+  }
+
+  private calculateCategoryScores(
+    userId: string,
+    history: UserBrowseHistory[],
+    quizResults: QuizResult[]
+  ): Map<KnowledgeCategory, number> {
+    const scores = new Map<KnowledgeCategory, number>();
+
+    Object.values(KnowledgeCategory).forEach(cat => {
+      scores.set(cat, 1);
+    });
+
+    const recentHistory = history
+      .filter(h => {
+        const daysSinceView = (new Date().getTime() - new Date(h.viewedAt).getTime()) / (1000 * 60 * 60 * 24);
+        return daysSinceView < 30;
+      });
+
+    recentHistory.forEach(h => {
+      const currentScore = scores.get(h.category) || 1;
+      const daysSinceView = (new Date().getTime() - new Date(h.viewedAt).getTime()) / (1000 * 60 * 60 * 24);
+      const recencyFactor = Math.max(0.5, 1 - (daysSinceView / 30));
+      scores.set(h.category, currentScore + 0.5 * recencyFactor);
+    });
+
+    quizResults.forEach(result => {
+      const article = this.knowledgeArticles.find(a => a.id === result.articleId);
+      if (article) {
+        const currentScore = scores.get(article.category) || 1;
+        const performanceBonus = (result.correctCount / result.totalCount) * 0.8;
+        scores.set(article.category, currentScore + performanceBonus);
+      }
+    });
+
+    return scores;
+  }
+
+  private calculateArticleScore(
+    article: KnowledgeArticle,
+    categoryScores: Map<KnowledgeCategory, number>
+  ): number {
+    let score = 0;
+
+    const categoryScore = categoryScores.get(article.category) || 1;
+    score += categoryScore * 10;
+
+    score += article.likeCount * 0.1;
+    score += article.viewCount * 0.05;
+
+    if (article.isHot) score += 5;
+    if (article.isRecommended) score += 3;
+
+    const daysOld = (new Date().getTime() - new Date(article.createdAt).getTime()) / (1000 * 60 * 60 * 24);
+    if (daysOld < 7) score += 2;
+
+    return score;
   }
 
   searchArticles(keyword: string): KnowledgeArticle[] {
@@ -880,10 +979,22 @@ export class MockDataService {
     return this.knowledgeArticles.filter(a => a.category === category);
   }
 
-  incrementViewCount(articleId: string): void {
+  incrementViewCount(articleId: string, userId?: string): void {
     const article = this.knowledgeArticles.find(a => a.id === articleId);
     if (article) {
       article.viewCount++;
+    }
+
+    if (userId && article) {
+      const browseHistory: UserBrowseHistory = {
+        id: (this.userBrowseHistory.length + 1).toString(),
+        userId,
+        articleId,
+        category: article.category,
+        viewedAt: new Date(),
+        durationSeconds: 30
+      };
+      this.userBrowseHistory.push(browseHistory);
     }
   }
 
@@ -894,13 +1005,64 @@ export class MockDataService {
     }
   }
 
+  getUserQuizStatus(userId: string, articleId: string): UserQuizStatus | undefined {
+    const key = `${userId}-${articleId}`;
+    return this.userQuizStatusMap.get(key);
+  }
+
+  hasUserCompletedQuiz(userId: string, articleId: string): boolean {
+    const status = this.getUserQuizStatus(userId, articleId);
+    return status?.hasCompleted || false;
+  }
+
+  hasUserEarnedPoints(userId: string, articleId: string): boolean {
+    const status = this.getUserQuizStatus(userId, articleId);
+    return status?.hasEarnedPoints || false;
+  }
+
   createQuizResult(result: Omit<QuizResult, 'id' | 'createdAt'>): QuizResult {
+    const key = `${result.userId}-${result.articleId}`;
+    let existingStatus = this.userQuizStatusMap.get(key);
+
+    const isFirstAttempt = !existingStatus;
+    const hasPreviouslyEarnedPoints = existingStatus?.hasEarnedPoints || false;
+
+    const willEarnPointsNow = result.pointsEarned > 0 && !hasPreviouslyEarnedPoints;
+
+    const finalPointsEarned = willEarnPointsNow ? result.pointsEarned : 0;
+
     const newResult: QuizResult = {
       ...result,
+      pointsEarned: finalPointsEarned,
       id: (this.quizResults.length + 1).toString(),
       createdAt: new Date()
     };
     this.quizResults.push(newResult);
+
+    if (existingStatus) {
+      existingStatus.attemptCount++;
+      existingStatus.lastAttemptAt = new Date();
+      existingStatus.hasCompleted = true;
+      existingStatus.bestScore = Math.max(
+        existingStatus.bestScore || 0,
+        Math.round((result.correctCount / result.totalCount) * 100)
+      );
+      if (willEarnPointsNow) {
+        existingStatus.hasEarnedPoints = true;
+      }
+    } else {
+      const newStatus: UserQuizStatus = {
+        userId: result.userId,
+        articleId: result.articleId,
+        hasCompleted: true,
+        hasEarnedPoints: willEarnPointsNow,
+        lastAttemptAt: new Date(),
+        bestScore: Math.round((result.correctCount / result.totalCount) * 100),
+        attemptCount: 1
+      };
+      this.userQuizStatusMap.set(key, newStatus);
+    }
+
     return newResult;
   }
 

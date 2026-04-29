@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import { KnowledgeArticle, KnowledgeCategory, KnowledgeContentType } from '../../core/models/knowledge.model';
 import { KnowledgeService } from '../../core/services/knowledge.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-knowledge-list',
@@ -18,13 +19,18 @@ export class KnowledgeListComponent implements OnInit {
   categories = Object.values(KnowledgeCategory);
   searchSubject = new Subject<string>();
   isLoading = false;
+  currentUserId: string | null = null;
 
   constructor(
     private knowledgeService: KnowledgeService,
-    private router: Router
+    private router: Router,
+    private authService: AuthService
   ) { }
 
   ngOnInit(): void {
+    const currentUser = this.authService.getCurrentUser();
+    this.currentUserId = currentUser?.id || null;
+
     this.loadHotArticles();
     this.loadRecommendedArticles();
     this.loadAllArticles();
@@ -46,7 +52,7 @@ export class KnowledgeListComponent implements OnInit {
   }
 
   loadRecommendedArticles(): void {
-    this.knowledgeService.getRecommendedArticles().subscribe({
+    this.knowledgeService.getRecommendedArticles(this.currentUserId || undefined).subscribe({
       next: (articles) => {
         this.recommendedArticles = articles;
       }

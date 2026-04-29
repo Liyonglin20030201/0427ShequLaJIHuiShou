@@ -477,6 +477,64 @@
   font-size: 20px;
 }
 
+.quiz-status-banner {
+  margin-bottom: 16px;
+}
+
+.status-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  margin-bottom: 8px;
+}
+
+.status-card.earned {
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  border-left: 4px solid #4caf50;
+}
+
+.status-card.attempted {
+  background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+  border-left: 4px solid #ff9800;
+}
+
+.status-card mat-icon {
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+}
+
+.status-card.earned mat-icon {
+  color: #4caf50;
+}
+
+.status-card.attempted mat-icon {
+  color: #ff9800;
+}
+
+.status-text {
+  flex: 1;
+}
+
+.status-text strong {
+  display: block;
+  font-size: 15px;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.status-detail {
+  font-size: 13px;
+  color: #666;
+}
+
+.status-detail em {
+  font-style: normal;
+  color: #ff9800;
+  font-weight: 500;
+}
+
 @media (max-width: 600px) {
   .detail-container {
     padding: 12px;
@@ -498,5 +556,11 @@
   .result-score {
     flex-direction: column;
     text-align: center;
+  }
+
+  .status-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
 }

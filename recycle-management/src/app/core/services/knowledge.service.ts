@@ -6,7 +6,8 @@ import {
   KnowledgeCategory,
   KnowledgeContentType,
   QuizResult,
-  QuizQuestion
+  QuizQuestion,
+  UserQuizStatus
 } from '../models/knowledge.model';
 import { MockDataService } from './mock-data.service';
 import { PointsService } from './points.service';
@@ -28,8 +29,8 @@ export class KnowledgeService {
     return of(this.mockDataService.getKnowledgeArticles());
   }
 
-  getArticleById(id: string): Observable<KnowledgeArticle | undefined> {
-    this.mockDataService.incrementViewCount(id);
+  getArticleById(id: string, userId?: string): Observable<KnowledgeArticle | undefined> {
+    this.mockDataService.incrementViewCount(id, userId);
     return of(this.mockDataService.getKnowledgeArticleById(id));
   }
 
@@ -37,8 +38,8 @@ export class KnowledgeService {
     return of(this.mockDataService.getHotArticles());
   }
 
-  getRecommendedArticles(): Observable<KnowledgeArticle[]> {
-    return of(this.mockDataService.getRecommendedArticles());
+  getRecommendedArticles(userId?: string): Observable<KnowledgeArticle[]> {
+    return of(this.mockDataService.getRecommendedArticles(userId));
   }
 
   searchArticles(keyword: string): Observable<KnowledgeArticle[]> {
@@ -52,6 +53,18 @@ export class KnowledgeService {
   likeArticle(articleId: string): Observable<boolean> {
     this.mockDataService.incrementLikeCount(articleId);
     return of(true);
+  }
+
+  getUserQuizStatus(userId: string, articleId: string): Observable<UserQuizStatus | undefined> {
+    return of(this.mockDataService.getUserQuizStatus(userId, articleId));
+  }
+
+  hasUserCompletedQuiz(userId: string, articleId: string): Observable<boolean> {
+    return of(this.mockDataService.hasUserCompletedQuiz(userId, articleId));
+  }
+
+  hasUserEarnedPoints(userId: string, articleId: string): Observable<boolean> {
+    return of(this.mockDataService.hasUserEarnedPoints(userId, articleId));
   }
 
   submitQuiz(
@@ -88,15 +101,6 @@ export class KnowledgeService {
       throw new Error('用户未登录');
     }
 
-    if (pointsEarned > 0) {
-      this.pointsService.addPoints(
-        currentUser.id,
-        pointsEarned,
-        `知识测验奖励：答对${correctCount}题`,
-        null
-      ).subscribe();
-    }
-
     const quizResult: Omit<QuizResult, 'id' | 'createdAt'> = {
       userId: currentUser.id,
       articleId,
@@ -108,6 +112,16 @@ export class KnowledgeService {
     };
 
     const savedResult = this.mockDataService.createQuizResult(quizResult);
+
+    if (savedResult.pointsEarned > 0) {
+      this.pointsService.addPoints(
+        currentUser.id,
+        savedResult.pointsEarned,
+        `知识测验奖励：答对${correctCount}题`,
+        null
+      ).subscribe();
+    }
+
     return of(savedResult);
   }
 

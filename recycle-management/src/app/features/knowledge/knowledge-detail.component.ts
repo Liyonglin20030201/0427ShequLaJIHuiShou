@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { KnowledgeArticle, KnowledgeContentType, QuizQuestion, QuizOption, FAQItem } from '../../core/models/knowledge.model';
+import { KnowledgeArticle, KnowledgeContentType, QuizQuestion, QuizOption, FAQItem, UserQuizStatus } from '../../core/models/knowledge.model';
 import { KnowledgeService } from '../../core/services/knowledge.service';
+import { AuthService } from '../../core/services/auth.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
@@ -18,26 +19,37 @@ export class KnowledgeDetailComponent implements OnInit {
   selectedAnswers: { [questionId: string]: string } = {};
   isQuizSubmitted = false;
   quizResult: any = null;
+  
+  currentUserId: string | null = null;
+  quizStatus: UserQuizStatus | null = null;
+  hasEarnedPoints: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private knowledgeService: KnowledgeService,
+    private authService: AuthService,
     private snackBar: MatSnackBar
   ) { }
 
   ngOnInit(): void {
+    const currentUser = this.authService.getCurrentUser();
+    this.currentUserId = currentUser?.id || null;
+
     this.route.paramMap.subscribe(params => {
       const articleId = params.get('id');
       if (articleId) {
         this.loadArticle(articleId);
+        if (this.currentUserId) {
+          this.loadQuizStatus(articleId);
+        }
       }
     });
   }
 
   loadArticle(id: string): void {
     this.isLoading = true;
-    this.knowledgeService.getArticleById(id).subscribe({
+    this.knowledgeService.getArticleById(id, this.currentUserId || undefined).subscribe({
       next: (article) => {
         if (article) {
           this.article = article;
@@ -53,6 +65,20 @@ export class KnowledgeDetailComponent implements OnInit {
       error: () => {
         this.notFound = true;
         this.isLoading = false;
+      }
+    });
+  }
+
+  loadQuizStatus(articleId: string): void {
+    if (!this.currentUserId) return;
+
+    this.knowledgeService.getUserQuizStatus(this.currentUserId, articleId).subscribe({
+      next: (status) => {
+        this.quizStatus = status || null;
+        this.hasEarnedPoints = status?.hasEarnedPoints || false;
+        if (status?.hasCompleted) {
+          this.isQuizSubmitted = true;
+        }
       }
     });
   }
@@ -135,10 +161,16 @@ export class KnowledgeDetailComponent implements OnInit {
 
   canSubmitQuiz(): boolean {
     if (!this.article?.questions) return false;
+    if (this.hasEarnedPoints) return false;
     return this.article.questions.every(q => !!this.selectedAnswers[q.id]);
   }
 
   submitQuiz(): void {
+    if (this.hasEarnedPoints) {
+      this.snackBar.open('您已完成过此测验并获得过积分，无法重复领取', '关闭', { duration: 3000 });
+      return;
+    }
+
     if (!this.canSubmitQuiz()) {
       this.snackBar.open('请完成所有题目后再提交', '关闭', { duration: 3000 });
       return;
@@ -153,6 +185,9 @@ export class KnowledgeDetailComponent implements OnInit {
       next: (result) => {
         this.isQuizSubmitted = true;
         this.quizResult = result;
+        this.hasEarnedPoints = result.pointsEarned > 0;
+        this.loadQuizStatus(this.article.id);
+        
         if (result.pointsEarned > 0) {
           this.snackBar.open(
             `恭喜！答对${result.correctCount}题，获得${result.pointsEarned}积分！`,
@@ -220,5 +255,13 @@ export class KnowledgeDetailComponent implements OnInit {
   getOptionLabel(question: QuizQuestion, option: QuizOption): string {
     const index = question.options.indexOf(option);
     return String.fromCharCode(65 + index);
+  }
+
+  getAttemptCount(): number {
+    return this.quizStatus?.attemptCount || 0;
+  }
+
+  getBestScore(): number {
+    return this.quizStatus?.bestScore || 0;
   }
 }

@@ -73,3 +73,28 @@ export interface UserAnswer {
   selectedOptionId: string;
   isCorrect: boolean;
 }
+
+export interface UserBrowseHistory {
+  id: string;
+  userId: string;
+  articleId: string;
+  category: KnowledgeCategory;
+  viewedAt: Date;
+  durationSeconds?: number;
+}
+
+export interface UserQuizStatus {
+  userId: string;
+  articleId: string;
+  hasCompleted: boolean;
+  hasEarnedPoints: boolean;
+  lastAttemptAt?: Date;
+  bestScore?: number;
+  attemptCount: number;
+}
+
+export interface UserInterestProfile {
+  userId: string;
+  categoryPreferences: Map<KnowledgeCategory, number>;
+  lastUpdated: Date;
+}
