@@ -1,0 +1,241 @@
+<div class="detail-container">
+  <div class="back-button" (click)="goBack()">
+    <button mat-icon-button>
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span>返回列表</span>
+  </div>
+
+  <div class="loading" *ngIf="isLoading">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <div class="not-found" *ngIf="!isLoading && notFound">
+    <mat-icon>error_outline</mat-icon>
+    <h2>文章不存在</h2>
+    <button mat-raised-button color="primary" (click)="goBack()">返回列表</button>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !notFound && article">
+    <mat-card class="article-header-card">
+      <mat-card-header>
+        <mat-card-title>{{ article.title }}</mat-card-title>
+        <mat-card-subtitle>
+          <span class="meta-item">
+            <mat-chip [color]="'primary'" highlighted>
+              <mat-icon>{{ getCategoryIcon() }}</mat-icon>
+              {{ getCategoryName() }}
+            </mat-chip>
+          </span>
+          <span class="meta-item">
+            <mat-icon>visibility</mat-icon>
+            {{ article.viewCount }} 阅读
+          </span>
+          <span class="meta-item">
+            <mat-icon>favorite</mat-icon>
+            {{ article.likeCount }} 点赞
+          </span>
+          <span class="meta-item">
+            <mat-icon>schedule</mat-icon>
+            {{ formatDate(article.updatedAt) }}
+          </span>
+        </mat-card-subtitle>
+      </mat-card-header>
+      <img mat-card-image [src]="article.coverImage" [alt]="article.title" *ngIf="article.coverImage">
+    </mat-card>
+
+    <div class="article-tags" *ngIf="article.tags?.length > 0">
+      <mat-chip *ngFor="let tag of article.tags">{{ tag }}</mat-chip>
+    </div>
+
+    <ng-container *ngIf="isArticle()">
+      <mat-card class="article-content-card">
+        <mat-card-content>
+          <div class="article-content" [innerHTML]="article.content"></div>
+        </mat-card-content>
+        <mat-card-actions align="end">
+          <button mat-raised-button color="primary" (click)="likeArticle()">
+            <mat-icon>favorite</mat-icon>
+            点赞 ({{ article.likeCount }})
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </ng-container>
+
+    <ng-container *ngIf="isVideo()">
+      <mat-card class="video-card">
+        <mat-card-content>
+          <div class="video-container" *ngIf="article.videoUrl">
+            <iframe [src]="article.videoUrl | safeUrl" frameborder="0" allowfullscreen></iframe>
+          </div>
+          <div class="video-placeholder" *ngIf="!article.videoUrl">
+            <mat-icon>videocam</mat-icon>
+            <p>视频内容加载中...</p>
+          </div>
+          <div class="article-content" [innerHTML]="article.content"></div>
+        </mat-card-content>
+      </mat-card>
+    </ng-container>
+
+    <ng-container *ngIf="isQuiz()">
+      <mat-card class="quiz-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>quiz</mat-icon>
+            知识测验
+          </mat-card-title>
+          <mat-card-subtitle>
+            共 {{ article.questions?.length || 0 }} 题，答对3题及以上可获得积分奖励
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content *ngIf="!isQuizSubmitted && article.questions">
+          <div class="quiz-progress">
+            <div class="progress-dots">
+              <button
+                *ngFor="let q of article.questions; let i = index"
+                mat-icon-button
+                [class.current]="currentQuestionIndex === i"
+                [class.answered]="isQuestionAnswered(i)"
+                (click)="goToQuestion(i)"
+              >
+                {{ i + 1 }}
+              </button>
+            </div>
+            <div class="progress-text">
+              第 {{ currentQuestionIndex + 1 }} / {{ article.questions.length }} 题
+            </div>
+          </div>
+
+          <div class="question-container">
+            <h3 class="question-text">
+              <span class="question-number">{{ currentQuestionIndex + 1 }}.</span>
+              {{ article.questions[currentQuestionIndex].question }}
+            </h3>
+            <div class="options-list">
+              <mat-radio-group class="options-radio-group">
+                <mat-card
+                  *ngFor="let option of article.questions[currentQuestionIndex].options"
+                  class="option-card"
+                  [class.selected]="isOptionSelected(article.questions[currentQuestionIndex], option)"
+                  (click)="selectOption(article.questions[currentQuestionIndex], option)"
+                >
+                  <mat-card-content>
+                    <div class="option-content">
+                      <span class="option-label">
+                        {{ String.fromCharCode(65 + article.questions[currentQuestionIndex].options.indexOf(option)) }}
+                      </span>
+                      <span class="option-text">{{ option.text }}</span>
+                    </div>
+                  </mat-card-content>
+                </mat-card>
+              </mat-radio-group>
+            </div>
+          </div>
+
+          <div class="quiz-navigation" *ngIf="!isQuizSubmitted">
+            <button mat-stroked-button (click)="goPrev()" [disabled]="!canGoPrev()">
+              <mat-icon>arrow_back</mat-icon>
+              上一题
+            </button>
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="submitQuiz()"
+              [disabled]="!canSubmitQuiz()"
+            >
+              <mat-icon>check_circle</mat-icon>
+              提交答案
+            </button>
+            <button mat-stroked-button (click)="goNext()" [disabled]="!canGoNext()">
+              下一题
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+        </mat-card-content>
+
+        <mat-card-content *ngIf="isQuizSubmitted && article.questions">
+          <div class="quiz-result">
+            <div class="result-score">
+              <div class="score-circle" [class.passed]="getCorrectCount() >= 3">
+                <span class="score-number">{{ getCorrectCount() }}</span>
+                <span class="score-total">/ {{ article.questions.length }}</span>
+              </div>
+              <div class="result-info">
+                <h3>测验完成！</h3>
+                <p *ngIf="getPointsEarned() > 0" class="points-earned">
+                  <mat-icon>emoji_events</mat-icon>
+                  恭喜获得 <strong>{{ getPointsEarned() }}</strong> 积分！
+                </p>
+                <p *ngIf="getPointsEarned() === 0" class="points-not-earned">
+                  需要答对3题及以上才能获得积分奖励
+                </p>
+              </div>
+            </div>
+
+            <div class="answer-review">
+              <h4>答案解析</h4>
+              <div class="review-item" *ngFor="let question of article.questions; let i = index">
+                <div class="review-header">
+                  <span class="review-number">第 {{ i + 1 }} 题</span>
+                  <span class="review-status" [class.correct]="isQuestionCorrectByIndex(i)">
+                    <mat-icon>{{ isQuestionCorrectByIndex(i) ? 'check_circle' : 'cancel' }}</mat-icon>
+                    {{ isQuestionCorrectByIndex(i) ? '正确' : '错误' }}
+                  </span>
+                </div>
+                <div class="review-question">{{ question.question }}</div>
+                <div class="review-options">
+                  <div
+                    *ngFor="let option of question.options"
+                    class="review-option"
+                    [class.correct]="option.isCorrect"
+                    [class.selected]="selectedAnswers[question.id] === option.id && !option.isCorrect"
+                  >
+                    <span class="option-label">
+                      {{ String.fromCharCode(65 + question.options.indexOf(option)) }}
+                    </span>
+                    <span class="option-text">{{ option.text }}</span>
+                    <mat-icon *ngIf="option.isCorrect">check</mat-icon>
+                  </div>
+                </div>
+                <div class="review-explanation">
+                  <mat-icon>info</mat-icon>
+                  <span>{{ question.explanation }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </ng-container>
+
+    <ng-container *ngIf="isFAQ()">
+      <mat-card class="faq-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>help</mat-icon>
+            常见问题解答
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-accordion>
+            <mat-expansion-panel
+              *ngFor="let faq of article.faqItems"
+              [expanded]="faq.isExpanded"
+              (opened)="faq.isExpanded = true"
+              (closed)="faq.isExpanded = false"
+            >
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <mat-icon>question_answer</mat-icon>
+                  {{ faq.question }}
+                </mat-panel-title>
+              </mat-expansion-panel-header>
+              <p>{{ faq.answer }}</p>
+            </mat-expansion-panel>
+          </mat-accordion>
+        </mat-card-content>
+      </mat-card>
+    </ng-container>
+  </ng-container>
+</div>
