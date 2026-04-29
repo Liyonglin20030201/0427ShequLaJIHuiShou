@@ -1,0 +1,133 @@
+<h2 mat-dialog-title>
+  <mat-icon>assignment</mat-icon>
+  订单详情
+</h2>
+
+<mat-dialog-content>
+  <div class="order-detail">
+    <div class="order-header">
+      <span class="order-number">{{ order.orderNumber }}</span>
+      <span class="status-badge" [ngClass]="'status-' + order.status">
+        {{ getStatusName(order.status) }}
+      </span>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <div class="detail-section">
+      <h4>垃圾信息</h4>
+      <div class="detail-row">
+        <div class="detail-item">
+          <label>垃圾类型</label>
+          <span class="value">
+            <mat-icon [style.color]="getGarbageTypeColor(order.garbageType)">
+              {{ getGarbageTypeIcon(order.garbageType) }}
+            </mat-icon>
+            {{ getGarbageTypeName(order.garbageType) }}
+          </span>
+        </div>
+        <div class="detail-item">
+          <label>预估重量</label>
+          <span class="value">{{ order.estimatedWeight }} kg</span>
+        </div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-item" *ngIf="order.actualWeight">
+          <label>实际重量</label>
+          <span class="value">{{ order.actualWeight }} kg</span>
+        </div>
+        <div class="detail-item" *ngIf="order.pointsEarned">
+          <label>获得积分</label>
+          <span class="value points">{{ order.pointsEarned }} 分</span>
+        </div>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <div class="detail-section">
+      <h4>用户信息</h4>
+      <div class="detail-row">
+        <div class="detail-item">
+          <label>用户姓名</label>
+          <span class="value">{{ order.userName }}</span>
+        </div>
+        <div class="detail-item">
+          <label>联系电话</label>
+          <span class="value">{{ order.userPhone }}</span>
+        </div>
+      </div>
+      <div class="detail-item">
+        <label>回收地址</label>
+        <span class="value full">{{ order.userAddress }}</span>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <div class="detail-section">
+      <h4>预约信息</h4>
+      <div class="detail-row">
+        <div class="detail-item">
+          <label>预约日期</label>
+          <span class="value">{{ order.scheduledDate | date: 'yyyy-MM-dd' }}</span>
+        </div>
+        <div class="detail-item">
+          <label>预约时间</label>
+          <span class="value">{{ order.scheduledTime }}</span>
+        </div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-item">
+          <label>创建时间</label>
+          <span class="value">{{ order.createdAt | date: 'yyyy-MM-dd HH:mm' }}</span>
+        </div>
+        <div class="detail-item">
+          <label>更新时间</label>
+          <span class="value">{{ order.updatedAt | date: 'yyyy-MM-dd HH:mm' }}</span>
+        </div>
+      </div>
+      <div class="detail-item" *ngIf="order.notes">
+        <label>备注</label>
+        <span class="value full">{{ order.notes }}</span>
+      </div>
+    </div>
+
+    <mat-divider *ngIf="order.collectorName"></mat-divider>
+
+    <div class="detail-section" *ngIf="order.collectorName">
+      <h4>回收人员</h4>
+      <div class="detail-item">
+        <label>姓名</label>
+        <span class="value">{{ order.collectorName }}</span>
+      </div>
+    </div>
+
+    <mat-divider *ngIf="canCompleteOrder()"></mat-divider>
+
+    <div class="detail-section" *ngIf="canCompleteOrder()">
+      <h4>完成订单</h4>
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>实际重量 (kg)</mat-label>
+        <input matInput type="number" step="0.1" min="0.1" [(ngModel)]="actualWeight" placeholder="请输入实际重量">
+        <span matSuffix>kg</span>
+      </mat-form-field>
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">关闭</button>
+  <button mat-button color="warn" *ngIf="canCancelOrder()" (click)="cancelOrder()">
+    <mat-icon>cancel</mat-icon>
+    取消订单
+  </button>
+  <button mat-raised-button color="primary" *ngIf="canAcceptOrder()" (click)="acceptOrder()">
+    <mat-icon>check</mat-icon>
+    接单
+  </button>
+  <button mat-raised-button color="primary" *ngIf="canCompleteOrder()" (click)="completeOrder()">
+    <mat-icon>done_all</mat-icon>
+    完成订单
+  </button>
+</mat-dialog-actions>

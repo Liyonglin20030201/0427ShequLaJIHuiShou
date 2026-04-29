@@ -1,0 +1,141 @@
+<div class="booking-container">
+  <mat-card class="booking-card">
+    <mat-card-header>
+      <div mat-card-avatar class="booking-avatar">
+        <mat-icon>event</mat-icon>
+      </div>
+      <mat-card-title>预约回收</mat-card-title>
+      <mat-card-subtitle>选择回收时间和垃圾类型，提交预约订单</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()" class="booking-form">
+        <div class="form-section">
+          <h3>垃圾类型</h3>
+          <p class="section-desc">请选择您要回收的垃圾类型</p>
+          
+          <div class="garbage-type-grid">
+            <mat-card 
+              class="type-card"
+              [class.selected]="garbageType?.value === type.value"
+              (click)="bookingForm.patchValue({ garbageType: type.value })"
+              *ngFor="let type of garbageTypes">
+              <div class="type-icon" [style.background]="type.color + '20'" [style.color]="type.color">
+                <mat-icon>{{ type.icon }}</mat-icon>
+              </div>
+              <div class="type-info">
+                <h4>{{ type.label }}</h4>
+                <p>{{ getTypeDescription(type.value) }}</p>
+              </div>
+            </mat-card>
+          </div>
+          
+          <mat-error *ngIf="garbageType?.invalid && garbageType?.touched">
+            请选择垃圾类型
+          </mat-error>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="form-section">
+          <h3>回收信息</h3>
+          <p class="section-desc">请填写垃圾重量、回收地址和回收时间</p>
+
+          <div class="form-row">
+            <mat-form-field appearance="fill" class="half-width">
+              <mat-label>预估重量 (kg)</mat-label>
+              <mat-icon matPrefix>scale</mat-icon>
+              <input matInput formControlName="estimatedWeight" type="number" step="0.1" min="0.1" placeholder="请输入预估重量">
+              <span matSuffix>kg</span>
+              <mat-error *ngIf="estimatedWeight?.invalid && estimatedWeight?.touched">
+                <span *ngIf="estimatedWeight?.errors?.['required']">请输入重量</span>
+                <span *ngIf="estimatedWeight?.errors?.['min']">重量必须大于0</span>
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="fill" class="full-width">
+              <mat-label>回收地址</mat-label>
+              <mat-icon matPrefix>location_on</mat-icon>
+              <input matInput formControlName="address" placeholder="请输入详细回收地址">
+              <mat-error *ngIf="address?.invalid && address?.touched">
+                <span *ngIf="address?.errors?.['required']">请输入回收地址</span>
+                <span *ngIf="address?.errors?.['minlength']">地址至少5个字符</span>
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="fill" class="half-width">
+              <mat-label>回收日期</mat-label>
+              <mat-icon matPrefix>calendar_today</mat-icon>
+              <input matInput [matDatepicker]="picker" formControlName="scheduledDate" [min]="minDate">
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+              <mat-error *ngIf="scheduledDate?.invalid && scheduledDate?.touched">
+                请选择回收日期
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="half-width">
+              <mat-label>回收时间段</mat-label>
+              <mat-icon matPrefix>schedule</mat-icon>
+              <mat-select formControlName="scheduledTime">
+                <mat-option *ngFor="let slot of timeSlots" [value]="slot">
+                  {{ slot }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="scheduledTime?.invalid && scheduledTime?.touched">
+                请选择时间段
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>备注说明 (可选)</mat-label>
+            <mat-icon matPrefix>note</mat-icon>
+            <textarea matInput formControlName="notes" rows="2" placeholder="如有特殊要求请在此说明"></textarea>
+          </mat-form-field>
+        </div>
+
+        <div *ngIf="error$ | async as error" class="error-message">
+          <mat-icon color="warn">error</mat-icon>
+          <span>{{ error }}</span>
+        </div>
+
+        <div class="form-actions">
+          <button mat-stroked-button type="button" (click)="resetForm()" [disabled]="loading$ | async">
+            <mat-icon>refresh</mat-icon>
+            重置
+          </button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="bookingForm.invalid || (loading$ | async)">
+            <mat-spinner *ngIf="loading$ | async" diameter="20"></mat-spinner>
+            <span *ngIf="!(loading$ | async)">
+              <mat-icon>check</mat-icon>
+              提交预约
+            </span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="info-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>info</mat-icon>
+        预约须知
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <ul>
+        <li>请确保垃圾已分类放置，便于回收人员处理</li>
+        <li>预估重量仅供参考，实际积分以回收人员称重为准</li>
+        <li>回收人员将在预约时间内上门，请保持电话畅通</li>
+        <li>如需取消预约，请在订单管理中操作</li>
+        <li>积分奖励：每公斤垃圾可获得约10积分（不同类型可能有差异）</li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</div>

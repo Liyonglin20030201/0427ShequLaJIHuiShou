@@ -1,0 +1,255 @@
+<div class="map-container">
+  <div class="header-card">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>map</mat-icon>
+          回收点地图导航
+        </mat-card-title>
+        <mat-card-subtitle>
+          查看附近回收点位置，一键导航前往
+        </mat-card-subtitle>
+      </mat-card-header>
+    </mat-card>
+  </div>
+
+  <mat-tab-group [(selectedIndex)]="currentTab" animationDuration="0ms">
+    <mat-tab label="地图视图">
+      <div class="map-content">
+        <div class="map-wrapper">
+          <div #mapContainer class="map-container-inner"></div>
+          
+          <div class="map-placeholder" *ngIf="isLoading">
+            <mat-spinner diameter="50"></mat-spinner>
+            <p>地图加载中...</p>
+          </div>
+
+          <div class="map-points-list" *ngIf="!isLoading">
+            <div class="list-header">
+              <h3>
+                <mat-icon>location_on</mat-icon>
+                附近回收点 ({{ recyclingPoints.length }})
+              </h3>
+            </div>
+            <div class="points-list">
+              <mat-card
+                *ngFor="let point of recyclingPoints"
+                class="point-card"
+                [class.selected]="selectedPoint?.id === point.id"
+                (click)="selectPoint(point)"
+              >
+                <mat-card-header>
+                  <div class="point-icon" [style.background]="getPointColor(point.type)">
+                    <mat-icon>{{ getPointIcon(point.type) }}</mat-icon>
+                  </div>
+                  <mat-card-title>{{ point.name }}</mat-card-title>
+                  <mat-card-subtitle>
+                    {{ getPointTypeName(point.type) }}
+                    <span class="distance" *ngIf="point.distance">
+                      距您 {{ point.distance | number:'1.2-2' }}km
+                    </span>
+                  </mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content>
+                  <div class="point-meta">
+                    <div class="crowding-badge" [style.background]="getCrowdingLevelColor(point.crowdingLevel)">
+                      {{ getCrowdingLevelName(point.crowdingLevel) }}
+                      <span class="crowding-percent">({{ point.crowdingPercentage }}%)</span>
+                    </div>
+                    <div class="today-stats">
+                      <span class="stat-item">
+                        <mat-icon>line_weight</mat-icon>
+                        {{ point.todayWeight }}kg
+                      </span>
+                      <span class="stat-item">
+                        <mat-icon>format_list_numbered</mat-icon>
+                        {{ point.todayCount }}次
+                      </span>
+                    </div>
+                  </div>
+                  <div class="point-address">
+                    <mat-icon>location_on</mat-icon>
+                    <span>{{ point.address }}</span>
+                  </div>
+                  <div class="point-hours">
+                    <mat-icon>schedule</mat-icon>
+                    <span>{{ point.openingHours }}</span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="今日排行榜">
+      <div class="ranking-content">
+        <mat-card class="ranking-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>leaderboard</mat-icon>
+              回收点今日回收重量排行榜
+            </mat-card-title>
+            <mat-card-subtitle>
+              实时更新各回收点今日回收数据
+            </mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="ranking-list">
+              <div
+                *ngFor="let ranking of rankings"
+                class="ranking-item"
+                [class.top-three]="ranking.rank <= 3"
+              >
+                <div class="ranking-rank">
+                  <span class="rank-number" [class]="getRankMedalClass(ranking.rank)">
+                    {{ ranking.rank }}
+                  </span>
+                  <mat-icon *ngIf="ranking.rank <= 3" [style.color]="getTrendColor(ranking.trend)">
+                    {{ getTrendIcon(ranking.trend) }}
+                  </mat-icon>
+                </div>
+                <div class="ranking-info">
+                  <div class="ranking-name">{{ ranking.name }}</div>
+                  <div class="ranking-type">{{ getPointTypeName(ranking.type) }}</div>
+                </div>
+                <div class="ranking-stats">
+                  <div class="ranking-weight">
+                    <span class="weight-value">{{ ranking.todayWeight }}</span>
+                    <span class="weight-unit">kg</span>
+                  </div>
+                  <div class="ranking-count">
+                    <mat-icon>swap_horiz</mat-icon>
+                    {{ ranking.todayCount }} 单
+                  </div>
+                </div>
+                <div class="ranking-progress">
+                  <div class="progress-bar">
+                    <mat-progress-bar
+                      mode="determinate"
+                      [value]="(ranking.todayWeight / (rankings[0].todayWeight || 1)) * 100"
+                      [color]="ranking.rank <= 3 ? 'primary' : 'accent'"
+                    ></mat-progress-bar>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <div class="point-detail-panel" *ngIf="selectedPoint">
+    <div class="detail-overlay" (click)="clearSelection()"></div>
+    <mat-card class="detail-card">
+      <mat-card-header>
+        <div class="detail-header">
+          <div class="detail-icon" [style.background]="getPointColor(selectedPoint.type)">
+            <mat-icon>{{ getPointIcon(selectedPoint.type) }}</mat-icon>
+          </div>
+          <div class="detail-title">
+            <h2>{{ selectedPoint.name }}</h2>
+            <p>{{ getPointTypeName(selectedPoint.type) }}</p>
+          </div>
+          <button mat-icon-button class="close-button" (click)="clearSelection()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </mat-card-header>
+
+      <img mat-card-image [src]="selectedPoint.image" [alt]="selectedPoint.name" *ngIf="selectedPoint.image">
+
+      <mat-card-content>
+        <div class="crowding-status">
+          <div class="crowding-label">当前拥挤度</div>
+          <div class="crowding-display">
+            <div
+              class="crowding-indicator"
+              [style.background]="getCrowdingLevelColor(selectedPoint.crowdingLevel)"
+            >
+              <mat-icon>
+                {{ selectedPoint.crowdingLevel === 'high' ? 'warning' :
+                   selectedPoint.crowdingLevel === 'medium' ? 'info' : 'check_circle' }}
+              </mat-icon>
+              <span>{{ getCrowdingLevelName(selectedPoint.crowdingLevel) }}</span>
+            </div>
+            <div class="crowding-bar">
+              <div class="crowding-bar-track">
+                <div
+                  class="crowding-bar-fill"
+                  [style.width.%]="selectedPoint.crowdingPercentage"
+                  [style.background]="getCrowdingLevelColor(selectedPoint.crowdingLevel)"
+                ></div>
+              </div>
+              <span class="crowding-percent-text">{{ selectedPoint.crowdingPercentage }}%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="today-stats-section">
+          <h3>今日数据</h3>
+          <div class="stats-grid">
+            <mat-card class="stat-card">
+              <div class="stat-value">{{ selectedPoint.todayWeight }}</div>
+              <div class="stat-unit">kg</div>
+              <div class="stat-label">回收重量</div>
+            </mat-card>
+            <mat-card class="stat-card">
+              <div class="stat-value">{{ selectedPoint.todayCount }}</div>
+              <div class="stat-unit">次</div>
+              <div class="stat-label">回收次数</div>
+            </mat-card>
+          </div>
+        </div>
+
+        <div class="info-section">
+          <mat-list>
+            <mat-list-item>
+              <mat-icon matListItemIcon>location_on</mat-icon>
+              <div matListItemTitle>地址</div>
+              <div matListItemLine>{{ selectedPoint.address }}</div>
+            </mat-list-item>
+            <mat-list-item>
+              <mat-icon matListItemIcon>schedule</mat-icon>
+              <div matListItemTitle>开放时间</div>
+              <div matListItemLine>{{ selectedPoint.openingHours }}</div>
+            </mat-list-item>
+            <mat-list-item>
+              <mat-icon matListItemIcon>phone</mat-icon>
+              <div matListItemTitle>联系电话</div>
+              <div matListItemLine>{{ selectedPoint.phone }}</div>
+            </mat-list-item>
+          </mat-list>
+        </div>
+
+        <div class="accepted-types-section" *ngIf="selectedPoint.acceptedTypes && selectedPoint.acceptedTypes.length > 0">
+          <h3>可回收物类型</h3>
+          <div class="types-grid">
+            <mat-chip
+              *ngFor="let type of selectedPoint.acceptedTypes"
+              [style.background]="type.color + '20'"
+              [style.color]="type.color"
+              class="type-chip"
+            >
+              <mat-icon>{{ type.icon }}</mat-icon>
+              {{ type.name }}
+            </mat-chip>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-stroked-button (click)="openAmapApp(selectedPoint)">
+          <mat-icon>open_in_new</mat-icon>
+          打开高德地图
+        </button>
+        <button mat-raised-button color="primary" (click)="navigateTo(selectedPoint)">
+          <mat-icon>navigation</mat-icon>
+          一键导航
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>
